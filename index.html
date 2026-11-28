@@ -26,7 +26,7 @@
       background: radial-gradient(circle, rgba(99, 102, 241, 0.3) 0%, rgba(0, 0, 0, 0) 70%);
     }
     .step-card {
-      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.35s ease;
     }
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
@@ -46,13 +46,13 @@
   <div class="fixed top-[-10%] left-[-15%] w-[420px] h-[420px] glow-pink rounded-full blur-3xl pointer-events-none"></div>
   <div class="fixed bottom-[-10%] right-[-15%] w-[420px] h-[420px] glow-indigo rounded-full blur-3xl pointer-events-none"></div>
 
-  <!-- Background Audio Player (No UI play buttons) -->
+  <!-- Background Audio Player -->
   <audio id="voice-player" playsinline preload="auto"></audio>
 
   <!-- Main Card Container -->
   <main class="w-full max-w-sm relative z-10">
 
-    <!-- STEP 1: Introduction (No audio) -->
+    <!-- STEP 1: Introduction -->
     <div id="step-1" class="step-card bg-zinc-900/75 border border-white/10 backdrop-blur-2xl rounded-3xl p-7 shadow-2xl text-center">
       <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-pink-500/10 border border-pink-500/20 text-2xl mb-5">
         ✨
@@ -61,12 +61,12 @@
       <p class="text-zinc-400 text-sm leading-relaxed mb-6">
         Okay, this is good, but there are a few more questions for security before we go any further.
       </p>
-      <button type="button" onclick="goToStep(2, MEDIA_CONFIG.step2Audio)" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 active:scale-[0.98] font-semibold text-white shadow-lg shadow-pink-500/25 transition-all duration-200">
+      <button type="button" id="start-btn" onclick="startCheck()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 active:scale-[0.98] font-semibold text-white shadow-lg shadow-pink-500/25 transition-all duration-200">
         Start security check →
       </button>
     </div>
 
-    <!-- STEP 2: Security Check 1 -> audio1.m4a -->
+    <!-- STEP 2: Security Check 1 -->
     <div id="step-2" class="step-card hidden bg-zinc-900/75 border border-white/10 backdrop-blur-2xl rounded-3xl p-7 shadow-2xl text-center">
       <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-2xl mb-5">
         🔒
@@ -87,7 +87,7 @@
       </div>
     </div>
 
-    <!-- STEP 3: Security Check 2 -> audio2.m4a -->
+    <!-- STEP 3: Security Check 2 -->
     <div id="step-3" class="step-card hidden bg-zinc-900/75 border border-white/10 backdrop-blur-2xl rounded-3xl p-7 shadow-2xl text-center">
       <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-2xl mb-5">
         🛡️
@@ -108,7 +108,7 @@
       </div>
     </div>
 
-    <!-- STEP 4: Security Check 3 -> audio3.m4a on entry, audio4.m4a / audio5.m4a / audio6.m4a on wrong picks -->
+    <!-- STEP 4: Security Check 3 -->
     <div id="step-4" class="step-card hidden bg-zinc-900/75 border border-white/10 backdrop-blur-2xl rounded-3xl p-7 shadow-2xl text-center">
       <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-2xl mb-5">
         😊
@@ -123,7 +123,7 @@
       <div id="smile-options" class="space-y-2.5 text-left"></div>
     </div>
 
-    <!-- STEP 5: Surprise Finale -> audio7.m4a + Google Drive Video -->
+    <!-- STEP 5: Surprise Finale with Embedded Google Drive 1080p Video -->
     <div id="step-5" class="step-card hidden bg-zinc-900/85 border border-pink-500/30 backdrop-blur-2xl rounded-3xl p-6 shadow-2xl text-center">
       <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-pink-500/20 border border-pink-500/40 text-2xl mb-3 animate-bounce">
         🎬
@@ -133,7 +133,7 @@
         Here is your surprise ✨
       </p>
 
-      <!-- Embedded Google Drive Video Frame -->
+      <!-- 1080p Video Frame -->
       <div class="w-full rounded-2xl overflow-hidden border border-white/10 bg-black aspect-video shadow-xl">
         <iframe 
           id="video-frame"
@@ -150,11 +150,7 @@
   </main>
 
   <script>
-    // =========================================================================
-    // STRICT 1-TO-7 SEQUENCE + GOOGLE DRIVE VIDEO ID
-    // =========================================================================
-    const DRIVE_FILE_ID = https://drive.google.com/file/d/1AN88qW96l8qPGgL9ETv0tnyPjEx-i4oH/view?usp=sharing;
-
+    // Configuration: 7 Audio Files + Verified Google Drive Video
     const MEDIA_CONFIG = {
       step2Audio: 'audio1.m4a',
       step3Audio: 'audio2.m4a',
@@ -165,7 +161,7 @@
         'audio6.m4a'
       ],
       finaleAudio: 'audio7.m4a',
-      videoEmbedUrl: `https://drive.google.com/file/d/${DRIVE_FILE_ID}/preview`
+      videoEmbedUrl: 'https://drive.google.com/file/d/1AN88qW96l8qPGgL9ETv0tnyPjEx-i4oH/preview'
     };
 
     const smileOptions = [
@@ -187,22 +183,41 @@
 
     function playAudio(src) {
       if (!src) return;
-      voicePlayer.pause();
-      voicePlayer.currentTime = 0;
-      voicePlayer.src = src;
-      voicePlayer.play().catch(() => {});
+      try {
+        voicePlayer.pause();
+        voicePlayer.currentTime = 0;
+        voicePlayer.src = src;
+        const playPromise = voicePlayer.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(function(err) {
+            console.log("Autoplay notice:", err);
+          });
+        }
+      } catch (e) {
+        console.error("Audio playback error:", e);
+      }
     }
 
-    function goToStep(stepNumber, audioToPlay = '') {
-      document.querySelectorAll('.step-card').forEach(el => el.classList.add('hidden'));
-      const nextCard = document.getElementById(`step-${stepNumber}`);
-      nextCard.classList.remove('hidden');
+    function startCheck() {
+      goToStep(2, MEDIA_CONFIG.step2Audio);
+    }
+
+    function goToStep(stepNumber, audioToPlay) {
+      const allCards = document.querySelectorAll('.step-card');
+      for (let i = 0; i < allCards.length; i++) {
+        allCards[i].classList.add('hidden');
+      }
+
+      const nextCard = document.getElementById('step-' + stepNumber);
+      if (nextCard) {
+        nextCard.classList.remove('hidden');
+      }
 
       if (stepNumber === 4) {
         renderSmileOptions();
       } else if (stepNumber === 5) {
         const frame = document.getElementById('video-frame');
-        if (frame && !frame.src.includes('drive.google.com')) {
+        if (frame && !frame.src) {
           frame.src = MEDIA_CONFIG.videoEmbedUrl;
         }
       }
@@ -215,18 +230,19 @@
     function renderSmileOptions() {
       const container = document.getElementById('smile-options');
       const feedback = document.getElementById('smile-feedback');
+      if (!container || !feedback) return;
       container.innerHTML = '';
 
       if (smileOptions.length === 1 && smileOptions[0].id === 'samarth' && onlyOneLeftNoticeShown) {
         feedback.textContent = 'Are you kidding me or what?';
       }
 
-      smileOptions.forEach(option => {
+      smileOptions.forEach(function(option) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'w-full p-3.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-pink-500/40 active:scale-[0.98] transition-all text-sm font-medium text-left flex items-center justify-between';
-        btn.innerHTML = `<span>${option.label}</span><span>→</span>`;
-        btn.onclick = () => handleSmileChoice(option.id);
+        btn.innerHTML = '<span>' + option.label + '</span><span>→</span>';
+        btn.onclick = function() { handleSmileChoice(option.id); };
         container.appendChild(btn);
       });
     }
@@ -237,7 +253,7 @@
         return;
       }
 
-      const index = smileOptions.findIndex(opt => opt.id === choiceId);
+      const index = smileOptions.findIndex(function(opt) { return opt.id === choiceId; });
       if (index !== -1) {
         smileOptions.splice(index, 1);
       }
@@ -246,7 +262,9 @@
       const card = document.getElementById('step-4');
 
       const msgIndex = Math.min(wrongCount, wrongPickMessages.length - 1);
-      feedback.textContent = wrongPickMessages[msgIndex];
+      if (feedback) {
+        feedback.textContent = wrongPickMessages[msgIndex];
+      }
 
       const audioForWrongPick = MEDIA_CONFIG.wrongPickAudios[msgIndex] || '';
       playAudio(audioForWrongPick);
@@ -257,21 +275,25 @@
 
       wrongCount++;
 
-      card.classList.remove('shake');
-      void card.offsetWidth;
-      card.classList.add('shake');
+      if (card) {
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+      }
 
       renderSmileOptions();
     }
 
     function revealFinale() {
       goToStep(5, MEDIA_CONFIG.finaleAudio);
-      confetti({
-        particleCount: 120,
-        spread: 70,
-        origin: { y: 0.65 },
-        colors: ['#ec4899', '#f43f5e', '#a855f7', '#fbbf24', '#ffffff']
-      });
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 120,
+          spread: 70,
+          origin: { y: 0.65 },
+          colors: ['#ec4899', '#f43f5e', '#a855f7', '#fbbf24', '#ffffff']
+        });
+      }
     }
   </script>
 </body>
