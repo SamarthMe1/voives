@@ -52,7 +52,7 @@
   <!-- Main Card Container -->
   <main class="w-full max-w-sm relative z-10">
 
-    <!-- STEP 1: Introduction -->
+    <!-- STEP 1: Introduction (No audio) -->
     <div id="step-1" class="step-card bg-zinc-900/75 border border-white/10 backdrop-blur-2xl rounded-3xl p-7 shadow-2xl text-center">
       <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-pink-500/10 border border-pink-500/20 text-2xl mb-5">
         ✨
@@ -66,7 +66,7 @@
       </button>
     </div>
 
-    <!-- STEP 2: Security Check 1 -->
+    <!-- STEP 2: Security Check 1 -> audio1.m4a -->
     <div id="step-2" class="step-card hidden bg-zinc-900/75 border border-white/10 backdrop-blur-2xl rounded-3xl p-7 shadow-2xl text-center">
       <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-2xl mb-5">
         🔒
@@ -87,7 +87,7 @@
       </div>
     </div>
 
-    <!-- STEP 3: Security Check 2 -->
+    <!-- STEP 3: Security Check 2 -> audio2.m4a -->
     <div id="step-3" class="step-card hidden bg-zinc-900/75 border border-white/10 backdrop-blur-2xl rounded-3xl p-7 shadow-2xl text-center">
       <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-2xl mb-5">
         🛡️
@@ -108,7 +108,7 @@
       </div>
     </div>
 
-    <!-- STEP 4: Security Check 3 -->
+    <!-- STEP 4: Security Check 3 -> audio3.m4a on entry, audio4.m4a / audio5.m4a / audio6.m4a on wrong picks -->
     <div id="step-4" class="step-card hidden bg-zinc-900/75 border border-white/10 backdrop-blur-2xl rounded-3xl p-7 shadow-2xl text-center">
       <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-2xl mb-5">
         😊
@@ -123,7 +123,7 @@
       <div id="smile-options" class="space-y-2.5 text-left"></div>
     </div>
 
-    <!-- STEP 5: Surprise Finale with Embedded Google Drive 1080p Video -->
+    <!-- STEP 5: Surprise Finale -> audio7.m4a + Google Drive Video -->
     <div id="step-5" class="step-card hidden bg-zinc-900/85 border border-pink-500/30 backdrop-blur-2xl rounded-3xl p-6 shadow-2xl text-center">
       <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-pink-500/20 border border-pink-500/40 text-2xl mb-3 animate-bounce">
         🎬
@@ -134,15 +134,24 @@
       </p>
 
       <!-- 1080p Video Frame -->
-      <div class="w-full rounded-2xl overflow-hidden border border-white/10 bg-black aspect-video shadow-xl">
-        <iframe 
+      <div class="w-full rounded-2xl overflow-hidden border border-white/10 bg-black aspect-video shadow-xl mb-4">
+        <iframe
           id="video-frame"
-          src="" 
-          class="w-full h-full border-0" 
+          src="https://drive.google.com/file/d/1AN88qW96l8qPGgL9ETv0tnyPjEx-i4oH/preview"
+          class="w-full h-full border-0"
           allow="autoplay; fullscreen"
           allowfullscreen>
         </iframe>
       </div>
+
+      <!-- Direct Fallback Link -->
+      <a
+        href="https://drive.google.com/file/d/1AN88qW96l8qPGgL9ETv0tnyPjEx-i4oH/view?usp=sharing"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 active:scale-[0.98] font-semibold text-sm text-white shadow-lg shadow-pink-500/25 transition-all duration-200">
+        <span>▶ Open Video in Full Screen</span>
+      </a>
 
       <p class="text-xs text-zinc-500 mt-4">Hope it makes you smile even more.</p>
     </div>
@@ -150,7 +159,6 @@
   </main>
 
   <script>
-    // Configuration: 7 Audio Files + Verified Google Drive Video
     const MEDIA_CONFIG = {
       step2Audio: 'audio1.m4a',
       step3Audio: 'audio2.m4a',
@@ -189,13 +197,9 @@
         voicePlayer.src = src;
         const playPromise = voicePlayer.play();
         if (playPromise !== undefined) {
-          playPromise.catch(function(err) {
-            console.log("Autoplay notice:", err);
-          });
+          playPromise.catch(function() {});
         }
-      } catch (e) {
-        console.error("Audio playback error:", e);
-      }
+      } catch (e) {}
     }
 
     function startCheck() {
@@ -217,8 +221,8 @@
         renderSmileOptions();
       } else if (stepNumber === 5) {
         const frame = document.getElementById('video-frame');
-        if (frame && !frame.src) {
-          frame.src = MEDIA_CONFIG.videoEmbedUrl;
+        if (frame && frame.getAttribute('src') !== MEDIA_CONFIG.videoEmbedUrl) {
+          frame.setAttribute('src', MEDIA_CONFIG.videoEmbedUrl);
         }
       }
 
